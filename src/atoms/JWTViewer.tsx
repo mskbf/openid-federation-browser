@@ -5,6 +5,7 @@ import { FormattedMessage } from "react-intl";
 import { CodeViewer } from "./CodeViewer";
 import axios from "axios";
 import { HttpCapturePayload } from "../lib/openid-federation/types";  
+//import { head } from "cypress/types/lodash";
 
 
 export interface ECViewerProps {
@@ -20,6 +21,7 @@ export interface ECViewerProps {
   selectedProtocol?: string;
   type?: string;
   entityFederationType?: string;
+  entityType?:string;
 }
 
 export interface ApiTest {
@@ -40,7 +42,8 @@ export const JWTViewer = ({
   httpCapture,
   selectedProtocol,
   type,
-  entityFederationType
+  entityFederationType,
+  entityType
 }: ECViewerProps) => {
   
   const [apiTests, setApiTests] = useState<ApiTest[]>([]);
@@ -61,7 +64,8 @@ export const JWTViewer = ({
         ...httpCapture,
         protocol: selectedProtocol,
         type: type,
-        entityFederationType: entityFederationType
+        entityFederationType: entityFederationType,
+        entityType: entityType,
       };
 
       const response = await axios.post("http://localhost:8080/api/tests/openidfederationbrowser", payloadToSend, {
@@ -86,7 +90,7 @@ export const JWTViewer = ({
       setSendStatus("error");
       setHasValidated(true); 
     }
-  }, [httpCapture, selectedProtocol, entityFederationType, type]); 
+  }, [httpCapture, selectedProtocol, entityFederationType, type, entityType]); 
 
   useEffect(() => {
     if (httpCapture) {
@@ -134,6 +138,16 @@ export const JWTViewer = ({
     return (desc.includes("body") || desc.includes("payload")) && (test.message || "").toLowerCase().includes("failed");;
   });
 
+  const headerErrorTests = apiTests.filter(test => {
+    const desc = (test.positionJWT || "").toLowerCase();
+    return (desc.includes("head") || desc.includes("header") || desc.includes("")) && (test.message || "").toLowerCase().includes("error");
+  });
+
+  const payloadErrorTests = apiTests.filter(test => {
+    const desc = (test.positionJWT || "").toLowerCase();
+    return (desc.includes("body") || desc.includes("payload") || desc.includes("")) && (test.message || "").toLowerCase().includes("error");;
+  });
+
   const headerPassedTests = apiTests.filter(test => {
     const desc = (test.positionJWT || "").toLowerCase();
     return (desc.includes("head") || desc.includes("header")) && (test.message || "").toLowerCase().includes("passed");;
@@ -150,19 +164,19 @@ export const JWTViewer = ({
       <div className="row" style={{ padding: "8px" }}>
         {hasValidated && (
           <div className="col" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {sendStatus.toLowerCase().includes("error") || apiTests[0]?.testName.toLowerCase().includes("error") ? (
+            {sendStatus.toLowerCase().includes("error") ? (
           <div style={{ padding: '10px', color: '#b45309', backgroundColor: '#ffedd5', border: '1px solid #fdba74', borderRadius: '4px', fontWeight: 'bold' }}>
                   ⚠ {apiError || "Error"}
               </div>
             ) : (
-            headerFailedTests.length === 0 ? (
+            headerFailedTests.length === 0 && headerErrorTests.length === 0 ? (
               <div style={{ padding: '10px', color: '#155724', backgroundColor: '#d4edda', border: '1px solid #c3e6cb', borderRadius: '4px', fontWeight: 'bold' }}>
-                ✓ Header Valido
+                ✓ Header Valido: {headerPassedTests.length} Test Passati
               </div>
             ) : (
               <details style={{ border: '1px solid #f5c6cb', borderRadius: '4px', background: '#f8d7da' }} open>
                 <summary style={{ padding: '10px', cursor: 'pointer', fontWeight: 'bold', color: '#721c24' }}>
-                  ⚠ Header Non Valido: {headerFailedTests.length} Test Falliti e {headerPassedTests.length} Test Passati
+                  ⚠ Header Non Valido: {headerFailedTests.length} Test Falliti e {headerPassedTests.length} Test Passati e {headerErrorTests.length} Test in Errore
                 </summary>
                 <div style={{ padding: '10px', borderTop: '1px solid #f5c6cb', backgroundColor: '#fff', maxHeight: '200px', overflowY: 'auto' }}>
                   <ul style={{ margin: 0, paddingLeft: '20px', color: '#721c24' }}>
@@ -177,19 +191,19 @@ export const JWTViewer = ({
               </details>
             )
             )}
-            {sendStatus.toLowerCase().includes("error") || apiTests[0]?.message.toLowerCase().includes("error") ? (
+            {sendStatus.toLowerCase().includes("error") ? (
             <div style={{ padding: '10px', color: '#b45309', backgroundColor: '#ffedd5', border: '1px solid #fdba74', borderRadius: '4px', fontWeight: 'bold' }}>
                  ⚠ {apiError || "Error"}
               </div>
             ): ( 
-              payloadFailedTests.length === 0 ? (
+              payloadFailedTests.length === 0 && payloadErrorTests.length === 0 ? (
               <div style={{ padding: '10px', color: '#155724', backgroundColor: '#d4edda', border: '1px solid #c3e6cb', borderRadius: '4px', fontWeight: 'bold' }}>
-                ✓ Payload Valido
+                ✓ Payload Valido: {payloadPassedTests.length} Test Passati
               </div>
             ) : (
               <details style={{ border: '1px solid #f5c6cb', borderRadius: '4px', background: '#f8d7da' }} open>
                 <summary style={{ padding: '10px', cursor: 'pointer', fontWeight: 'bold', color: '#721c24' }}>
-                  ⚠ Payload Non Valido: {payloadFailedTests.length} Test Falliti e {payloadPassedTests.length} Test Passati 
+                  ⚠ Payload Non Valido: {payloadFailedTests.length} Test Falliti e {payloadPassedTests.length} Test Passati e {payloadErrorTests.length} Test in Errore
                 </summary>
                 <div style={{ padding: '10px', borderTop: '1px solid #f5c6cb', backgroundColor: '#fff', maxHeight: '200px', overflowY: 'auto' }}>
                   <ul style={{ margin: 0, paddingLeft: '20px', color: '#721c24' }}>

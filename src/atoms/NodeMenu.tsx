@@ -66,6 +66,7 @@ export const NodeMenuAtom = ({
   const [selectedProtocol, setSelectedProtocol] = useState<string>("");
   const [protocolError, setProtocolError] = useState<string | null>(null);
   const [entityFederationType, setEntityFederationType] = useState<string>("");
+  const [entityType, setEntityType] = useState<string>("");
 
   
   useEffect(() => {
@@ -213,7 +214,8 @@ export const NodeMenuAtom = ({
 
   useEffect(() => {
     setEntityFederationType(data.info.type);
-  }, [data, entityFederationType]);
+    setEntityType(getEntityTypes(data.info.ec.payload).join(", "));
+  }, [data, entityFederationType, entityType]);
 
   return (
     <>
@@ -394,6 +396,7 @@ export const NodeMenuAtom = ({
                 selectedProtocol={selectedProtocol}
                 type="EC"
                 entityFederationType={entityFederationType}
+                entityType={entityType}
               />
             }
           />
@@ -427,6 +430,7 @@ export const NodeMenuAtom = ({
                             selectedProtocol={selectedProtocol}
                             type="TM"
                             entityFederationType={entityFederationType}
+                            entityType={entityType}
                          />
                         }
                       />
